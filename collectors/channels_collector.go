@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/btcsuite/btcd/btcutil"
+	"github.com/btcsuite/btcd/btcutil/v2"
 	"github.com/lightninglabs/lndclient"
 	"github.com/lightningnetwork/lnd/routing/route"
 	"github.com/prometheus/client_golang/prometheus"
@@ -680,7 +680,7 @@ func (c *ChannelsCollector) getRemotePolicies(ctx context.Context,
 		var policy *lndclient.RoutingPolicy
 		switch {
 		case i.Node1 == pubkey:
-			policy = i.Node1Policy
+			policy = i.Node2Policy
 
 		case i.Node2 == pubkey:
 			policy = i.Node1Policy
