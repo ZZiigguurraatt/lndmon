@@ -37,9 +37,8 @@ const (
 	// statusOK means the collector finished normally.
 	statusOK collectorStatus = iota
 
-	// statusCanceled means the scrape was abandoned (the request context was
-	// canceled, i.e. the scraper disconnected) while this collector was still
-	// running. Its elapsed time is a floor, not the true duration.
+	// statusCanceled means lnd canceled the RPC or the scraper disconnected
+	// mid-call. The elapsed time is a lower bound.
 	statusCanceled
 
 	// statusLndTimeout means the collector's lnd call hit the lnd RPC timeout
@@ -189,7 +188,7 @@ func scrapeOutcome(remoteAddr string, elapsed time.Duration, disconnected,
 	// short by the canceled context. This is the common slow-lnd case (e.g.
 	// GetInfo stalling its callers past the Prometheus scrape_timeout), and
 	// canceling here stops lndmon from hammering an already-slow lnd.
-	case anyCanceled:
+	case disconnected && anyCanceled:
 		return true, fmt.Sprintf("Prometheus scrape from %s abandoned "+
 			"after %s (Prometheus HTTP client disconnected "+
 			"during lnd RPC gather). collectors: %s", remoteAddr,
