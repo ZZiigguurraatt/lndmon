@@ -201,6 +201,18 @@ func TestScrapeOutcome(t *testing.T) {
 		t.Fatalf("expected top-level duration after 10.000s in: %s", msg)
 	}
 
+	// lnd can cancel an RPC while the scraper is still connected.
+	logit, msg = scrapeOutcome(
+		"x", 10*time.Second, false, false, 0,
+		[]*collectorResult{canceled},
+	)
+	if !logit || !strings.Contains(msg, "served partial") ||
+		strings.Contains(msg, "abandoned") ||
+		strings.Contains(msg, "disconnected") {
+
+		t.Fatalf("expected partial scrape without disconnect, got: %s", msg)
+	}
+
 	// A write failure with no cancellation is reported as a network blip.
 	logit, msg = scrapeOutcome(
 		"x", time.Second, false, true, 500*time.Millisecond,
